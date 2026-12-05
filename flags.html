@@ -1,0 +1,55 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прапори світу</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#14213d;color:#fff;padding:16px;text-align:center}
+main{max-width:600px;margin:auto}h1{color:#fcbf49}.card{background:#fff;color:#14213d;border-radius:14px;padding:16px;margin:12px 0}
+button,input,select{font:inherit;padding:12px;border-radius:10px;border:2px solid #cbd5e1;margin:4px 0;max-width:100%}
+button{background:#fcbf49;border:0;font-weight:700;cursor:pointer}.opt{display:block;width:100%;text-align:left;background:#e2e8f0;color:#14213d}
+.ok{background:#86efac!important}.no{background:#fca5a5!important}img{width:100%;height:180px;object-fit:contain}a{color:#fcbf49}
+</style></head><body><main><h1>🌍 Прапори світу</h1><div id="app"></div>
+<p>📷 <a href="https://www.instagram.com/church.of.the.holy.jesus.lord?dmpr=OTh5NHk2NTE2cXhl&amp;utm_source=qr" target="_blank" rel="noopener">Наш Instagram</a><br>Автор: Bog_plmrchuk</p></main>
+<script>
+const CODES=("af al dz ad ao ag ar am au at az bs bh bd bb by be bz bj bt bo ba bw br bn bg bf bi cv kh cm ca cf td cl cn co km cg cd cr ci hr cu cy cz dk dj dm do ec eg sv gq er ee sz et fj fi fr ga gm ge de gh gr gd gt gn gw gy ht hn hu is in id ir iq ie il it jm jp jo kz ke ki kp kr kw kg la lv lb ls lr ly li lt lu mg mw my mv ml mt mh mr mu mx fm md mc mn me ma mz mm na nr np nl nz ni ne ng mk no om pk pw pa pg py pe ph pl pt qa ro ru rw kn lc vc ws sm st sa sn rs sc sl sg sk si sb so za ss es lk sd sr se ch sy tj tz th tl tg to tt tn tr tm tv ug ua ae gb us uy uz vu ve vn ye zm zw va ps").split(" ");
+const names=new Intl.DisplayNames(['uk'],{type:'region'}), L='ABCD', app=document.getElementById('app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function menu(){
+ app.innerHTML=`<div class="card"><p>Імʼя першого гравця<br><input id="p1" maxlength="20" value="Гравець 1"></p>
+ <p>Імʼя другого (для гри вдвох)<br><input id="p2" maxlength="20" value="Гравець 2"></p>
+ <p>Кількість прапорів<br><select id="n"><option>20</option><option>50</option><option>100</option><option value="195" selected>Усі 195</option></select></p>
+ <button id="one">👤 Один гравець</button> <button id="two">👥 Два гравці</button></div>`;
+ const go=k=>start([p1.value,p2.value].slice(0,k).map((v,i)=>({name:v.trim()||'Гравець '+(i+1),score:0,total:0})),+n.value);
+ one.onclick=()=>go(1);two.onclick=()=>go(2);
+}
+function start(players,count){
+ // для двох гравців кількість парна, щоб ходів було порівну
+ if(players.length===2)count-=count%2;
+ const deck=shuffle(CODES).slice(0,count);let i=0;
+ const table=()=>players.map(p=>`${esc(p.name)}: <b>${p.score}</b>`).join(' · ');
+ function ask(){
+  if(i>=deck.length)return end();
+  const code=deck[i],p=players[i%players.length],opts=shuffle([code,...shuffle(CODES.filter(c=>c!==code)).slice(0,3)]);
+  app.innerHTML=`<div id="sc">${table()}</div><div class="card"><div>Прапор ${i+1} з ${deck.length} · відповідає <b>${esc(p.name)}</b></div>
+  <p><img id="flag" alt="Прапор, який треба вгадати"></p><p id="err"></p>
+  ${opts.map((c,k)=>`<button class="opt">${L[k]}. ${names.of(c.toUpperCase())}</button>`).join('')}<p id="res"></p></div>`;
+  const urls=[`https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${code}.svg`,`https://flagcdn.com/w320/${code}.png`,`https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/flags/4x3/${code}.svg`];
+  const img=document.getElementById('flag');let u=0;
+  img.onerror=()=>{if(++u<urls.length)img.src=urls[u];else document.getElementById('err').textContent='Прапор не завантажився. Перевірте інтернет і чи відкрито гру за посиланням GitHub.'};
+  img.src=urls[0];
+  const btns=[...app.querySelectorAll('.opt')];
+  btns.forEach((b,k)=>b.onclick=()=>{
+   btns.forEach((x,j)=>{x.disabled=true;if(opts[j]===code)x.classList.add('ok')});
+   p.total++;if(opts[k]===code)p.score++;else b.classList.add('no');
+   sc.innerHTML=table();res.innerHTML='<button id="nx">Далі ▶</button> <button id="stop">Завершити</button>';
+   nx.onclick=()=>{i++;ask()};stop.onclick=end;
+  });
+ }
+ function end(){
+  const best=Math.max(...players.map(p=>p.score)),w=players.filter(p=>p.score===best);
+  app.innerHTML=`<div class="card"><h2>${players.length===1?'Гру завершено!':w.length>1?'🤝 Нічия!':'🏆 Переміг(ла) '+esc(w[0].name)}</h2>
+  ${players.map(p=>`<p>${esc(p.name)}: ${p.score} з ${p.total}</p>`).join('')}<button id="again">Нова гра</button></div>`;
+  again.onclick=menu;
+ }
+ ask();
+}
+menu();
+</script></body></html>
