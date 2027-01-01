@@ -1,0 +1,91 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пасхальна головоломка</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#3b0764,#9a3412);color:#fff;padding:14px;text-align:center;min-height:100vh}
+main{max-width:640px;margin:auto}h1{color:#fcd34d;margin:6px 0;font-size:1.7rem}h2{margin:8px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}.tabs button{flex:1 1 130px}
+button{font:inherit;font-size:1.05rem;padding:12px;border-radius:12px;border:0;background:#fcd34d;color:#1e293b;font-weight:700;cursor:pointer;margin:3px}
+button.on{background:#fff;outline:3px solid #fcd34d}button:disabled{opacity:.55;cursor:default}
+.card{background:#fff;color:#1e293b;border-radius:16px;padding:14px;margin:10px 0}
+.ev{display:block;width:100%;text-align:left;background:#e0e7ff;color:#1e293b;font-weight:600}.ev.done{background:#86efac}.ev.bad{background:#fca5a5}
+.ev small{display:block;font-weight:400;color:#334155}
+.stars{font-size:1.3rem;color:#fcd34d}.ref{color:#475569;font-size:.9rem}
+.letters button{width:48px;height:48px;font-size:1.3rem;padding:0;background:#c7d2fe}.ans{font-size:2rem;letter-spacing:6px;min-height:46px;color:#1d4ed8;font-weight:800}
+#grid{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;max-width:420px;margin:auto}
+#grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#e0e7ff;border-radius:6px;font-weight:800;cursor:pointer;user-select:none;font-size:clamp(.9rem,4vw,1.3rem)}
+#grid div.st{background:#fde68a}#grid div.f{background:#86efac}
+.words span{display:inline-block;margin:3px 6px;font-weight:700}.words .f{text-decoration:line-through;color:#16a34a}
+#mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mc{aspect-ratio:1;border-radius:12px;background:#4338ca;color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;font-weight:800;padding:4px}
+.mc.open{background:#fff;color:#1e293b;font-size:1.15rem}.mc.ok{background:#86efac;color:#1e293b;font-size:1.1rem}
+a{color:#fcd34d}.verse{background:#fef3c7;color:#78350f;border-radius:12px;padding:10px;margin:10px 0}
+</style></head><body><main>
+<h1>✝ Пасхальна головоломка</h1><div>Воскресіння та вознесіння Ісуса Христа · Матвія 27–28, Луки 24, Івана 20, Дії 1</div>
+<div class="stars" id="stars"></div>
+<div class="tabs" id="tabs"></div><div id="game"></div>
+<div class="verse">«Його тут немає, бо Він воскрес, як і казав» (за Матвія 28:6, переказ). 🌅 Христос воскрес! Воістину воскрес!</div>
+<p>📷 <a href="https://www.instagram.com/church.of.the.holy.jesus.lord?dmpr=OTh5NHk2NTE2cXhl&amp;utm_source=qr" target="_blank" rel="noopener">Наш Instagram</a><br>Автор: Bog_plmrchuk</p>
+</main><script>
+const $=id=>document.getElementById(id),game=$('game');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const done={};const TITLES=['1. Що за чим','2. Склади слово','3. Пошук слів','4. Знайди пару'];
+function stars(){$('stars').textContent=['★','★','★','★'].map((s,i)=>done[i]?'★':'☆').join(' ')+'  '+Object.keys(done).length+' з 4'}
+const tabs=$('tabs');TITLES.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>open(i);tabs.appendChild(b)});
+function open(i){[...tabs.children].forEach((b,k)=>b.classList.toggle('on',k===i));[order,words,search,memory][i]();stars()}
+function win(i,msg){done[i]=1;stars();game.insertAdjacentHTML('beforeend',`<div class="card"><h2>🎉 Молодець!</h2><p>${msg}</p>${Object.keys(done).length===4?'<p><b>Ти розв\'язав(ла) усі головоломки! 🌟 Христос воскрес!</b></p>':''}</div>`)}
+
+// 1. порядок подій
+const EV=[['Йосип з Аріматеї поклав тіло Ісуса в новий гріб','Матвія 27:59-60'],['Біля гробу поставили сторожу й запечатали камінь','Матвія 27:65-66'],['Стався землетрус, і ангол відвалив камінь від гробу','Матвія 28:2'],['Ангол сказав жінкам: Його тут немає, Він воскрес','Матвія 28:5-6'],['Воскреслий Ісус зустрів жінок на дорозі','Матвія 28:9'],['Ісус послав учнів навчати всі народи','Матвія 28:19'],['Ісус вознісся на небо, і хмара сховала Його','Дії 1:9']];
+function order(){
+ let next=0;const cards=shuffle(EV.map((e,i)=>({t:e[0],r:e[1],i})));
+ game.innerHTML='<div class="card"><h2>Що за чим сталося?</h2><p>Натискай події по черзі: від першої до останньої.</p><div id="l"></div></div>';
+ cards.forEach(c=>{const b=document.createElement('button');b.className='ev';b.textContent=c.t;b.onclick=()=>{
+  if(b.classList.contains('done'))return;
+  if(c.i===next){b.classList.add('done');b.innerHTML=`${next+1}. ${c.t}<small>${c.r}</small>`;next++;if(next===EV.length)win(0,'Ти розставив(ла) події Пасхи й вознесіння в правильному порядку.')}
+  else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),600)}};$('l').appendChild(b)})
+}
+// 2. слова
+const W=[['КАМІНЬ','Що ангол відвалив від гробу','Матвія 28:2'],['АНГОЛ','Хто сказав жінкам: «Він воскрес»','Матвія 28:5-6'],['СТОРОЖА','Хто вартувала біля гробу','Матвія 27:65'],['ГАЛІЛЕЯ','Куди Ісус велів іти учням','Матвія 28:10'],['ХОМА','Учень, який хотів побачити рани Ісуса','Івана 20:25'],['ЕМАУС','Село, куди йшли двоє учнів','Луки 24:13'],['МАРІЯ','Яка Магдалина прийшла до гробу','Матвія 28:1'],['ПЕТРО','Який апостол побіг до гробу','Луки 24:12'],['ХМАРА','Що сховало Ісуса при вознесінні','Дії 1:9'],['НЕБО','Куди вознісся Ісус','Луки 24:51'],['ЙОСИП','Хто з Аріматеї поховав Ісуса','Матвія 27:57-60'],['ГРІБ','Де було покладено тіло Ісуса','Матвія 27:60']];
+function words(){
+ const list=shuffle(W).slice(0,6);let k=0,got=0;
+ function show(){
+  const [w,h,r]=list[k];let ans='';const L=shuffle([...w]);
+  game.innerHTML=`<div class="card"><h2>Слово ${k+1} з ${list.length}</h2><p>${h} <span class="ref">(${r})</span></p><div class="ans" id="a">&nbsp;</div><div class="letters" id="b"></div><button id="clr">⌫ Стерти</button><div id="m"></div></div>`;
+  const btns=L.map(ch=>{const b=document.createElement('button');b.textContent=ch;b.onclick=()=>{ans+=ch;b.disabled=true;$('a').textContent=ans;if(ans.length===w.length)check()};$('b').appendChild(b);return b});
+  $('clr').onclick=()=>{ans='';$('a').innerHTML='&nbsp;';btns.forEach(b=>b.disabled=false)};
+  function check(){if(ans===w){$('m').innerHTML='<p>✅ Правильно!</p>';got++;setTimeout(()=>{k++;k<list.length?show():win(1,'Усі слова складено!')},700)}else{$('m').innerHTML='<p>Спробуй ще раз 🙂</p>';setTimeout(()=>$('clr').click(),700)}}
+ }show()
+}
+// 3. пошук слів
+function search(){
+ const N=11,WS=['ІСУС','АНГОЛ','КАМІНЬ','ГРІБ','ХОМА','ПЕТРО','ЕМАУС','ХМАРА','НЕБО','ГАЛІЛЕЯ'];
+ const g=Array.from({length:N},()=>Array(N).fill(''));
+ for(const w of WS.slice().sort((a,b)=>b.length-a.length)){let ok=false;for(let t=0;t<500&&!ok;t++){
+  const d=Math.random()<.5?[0,1]:[1,0],r=Math.random()*(N-(d[0]?w.length-1:0))|0,c=Math.random()*(N-(d[1]?w.length-1:0))|0;
+  if([...w].every((ch,i)=>{const x=g[r+d[0]*i][c+d[1]*i];return !x||x===ch})){[...w].forEach((ch,i)=>g[r+d[0]*i][c+d[1]*i]=ch);ok=true}}}
+ const A='АБВГДЕЖЗИКЛМНОПРСТУХЦЧШЯ';g.forEach(r=>r.forEach((x,j)=>{if(!x)r[j]=A[Math.random()*A.length|0]}));
+ game.innerHTML='<div class="card"><h2>Знайди слова</h2><p>Слова йдуть вправо або вниз. Натисни першу літеру, потім останню.</p><div id="grid"></div><div class="words" id="w"></div></div>';
+ const cells=[];let start=null;const found=new Set();
+ g.forEach((row,r)=>row.forEach((ch,c)=>{const d=document.createElement('div');d.textContent=ch;d.onclick=()=>click(r,c);$('grid').appendChild(d);cells.push(d)}));
+ const draw=()=>{$('w').innerHTML=WS.map(w=>`<span class="${found.has(w)?'f':''}">${w}</span>`).join('')};draw();
+ function click(r,c){
+  if(!start){start=[r,c];cells[r*N+c].classList.add('st');return}
+  const [r0,c0]=start;start=null;cells.forEach(x=>x.classList.remove('st'));
+  if(r!==r0&&c!==c0)return;
+  const rs=Math.sign(r-r0),cs=Math.sign(c-c0),len=Math.max(Math.abs(r-r0),Math.abs(c-c0))+1,pos=[];let s='';
+  for(let i=0;i<len;i++){pos.push([r0+rs*i,c0+cs*i]);s+=g[r0+rs*i][c0+cs*i]}
+  const w=WS.find(x=>x===s||x===[...s].reverse().join(''));
+  if(w&&!found.has(w)){found.add(w);pos.forEach(([a,b])=>cells[a*N+b].classList.add('f'));draw();if(found.size===WS.length)win(2,'Ти знайшов(ла) усі слова пасхальної історії!')}
+ }
+}
+// 4. пари
+function memory(){
+ const P=[['🪨','Камінь'],['👼','Ангол'],['☁️','Хмара'],['🌅','Світанок'],['🍞','Хліб'],['🐟','Риба']];
+ const deck=shuffle(P.flatMap(p=>[{id:p[0],t:p[0]},{id:p[0],t:p[1]}]));let open1=null,lock=false,pairs=0;
+ game.innerHTML='<div class="card"><h2>Знайди пару</h2><p>Знайди малюнок і його слово.</p><div id="mem"></div></div>';
+ deck.forEach(c=>{const d=document.createElement('div');d.className='mc';d.textContent='?';d.onclick=()=>{
+  if(lock||d.classList.contains('open')||d.classList.contains('ok'))return;d.classList.add('open');d.textContent=c.t;
+  if(!open1){open1={d,c};return}
+  if(open1.c.id===c.id){open1.d.className=d.className='mc ok';pairs++;open1=null;if(pairs===P.length)win(3,'Усі пари знайдено!')}
+  else{lock=true;const o=open1;open1=null;setTimeout(()=>{[o.d,d].forEach(x=>{x.className='mc';x.textContent='?'});lock=false},900)}};$('mem').appendChild(d)})
+}
+open(0);
+</script></body></html>
